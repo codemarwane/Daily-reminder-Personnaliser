@@ -1,0 +1,16 @@
+11/11/2025
+
+Objectif :
+    1 -> Faire un formulaire FormTodo.tsx qui contient les differents part de saisie
+    2 -> Comprendre le Router de Reactjs (la nvigation)
+    3 -> Responsive design
+    4 -> Le choix du theme
+
+
+
+
+
+
+
+
+Github link : https://github.com/codemarwane/Daily-reminder-Personnaliser.git

@@ -1,8 +1,8 @@
 /* eslint-disable prefer-const */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import './App.css'
 import { useEffect, useState } from 'react'
 import ItemTodo from './ItemTodo';
+import Popup from './pop_up';
 import { Construction } from 'lucide-react';
 
 type Priority = 'urgent' | 'medium' | 'low';
@@ -11,17 +11,26 @@ type Todo = {
   id: number
   title: string
   priority: Priority;
+  scheduledDate?: string;
 }
 function App() {
 
   const [input, setInput] = useState<string>('');
   const [priority, setPriority] = useState<Priority>('medium');
   const [filter, setFilter] = useState<Priority | 'all'>('all');
+  const [scheduledDate, setScheduledDate] = useState<string>("");
+  const [selectedTodoForDetails, setSelectedTodoForDetails] = useState<Todo | null>(null);
+  const [isPopupOpen, setIsPopupOpen] = useState<boolean>(false);
   const savedTodos = localStorage.getItem('todos'); 
   const initialTodos: Todo[] = savedTodos ? JSON.parse(savedTodos) : [];
   const [todos, setTodos] = useState<Todo[]>(initialTodos);
   const [selectTodos, setSelectTodos] = useState<Set<number>>(new Set());
 
+  // Obtenir la date d'aujourd'hui au format YYYY-MM-DD
+  const getMinDate = () => {
+    const today = new Date();
+    return today.toISOString().split('T')[0];
+  };
 
 
   useEffect(() => {
@@ -36,13 +45,16 @@ function App() {
       id: Date.now(),
       title: input,
       priority: priority,
+      scheduledDate: scheduledDate,
     };
     const newtodos = [...todos, newTodo];
     setTodos(newtodos);
     setInput('');
     setPriority('medium');
+    setScheduledDate('');
     console.log('Todos:', newtodos);
   }
+
 
   let filteredTodos: Todo[] = [];
   if (filter === 'all') {
@@ -87,6 +99,16 @@ function App() {
     setSelectTodos(new Set());
   }
 
+  function handleShowDetails(todo: Todo) {
+    setSelectedTodoForDetails(todo);
+    setIsPopupOpen(true);
+  }
+
+  function handleClosePopup() {
+    setIsPopupOpen(false);
+    setSelectedTodoForDetails(null);
+  }
+
 
   return (
     <>
@@ -104,6 +126,12 @@ function App() {
               <option value="medium">Medium</option>
               <option value="low">Low</option>
             </select>
+
+            <input type="date" 
+            className="input input-bordered w-full max-w-xs" 
+            value={scheduledDate}
+            min={getMinDate()}
+            onChange={(e) => setScheduledDate(e.target.value)}/>
             
             <button className='btn btn-primary w-1/10 h-10' onClick={addTodo}>
               Add
@@ -150,13 +178,19 @@ function App() {
                       todo.id} todo={todo} 
                       isSelected={selectTodos.has(todo.id)}
                       onToggleSelectTodo={ToggleTodo}
-                      onDelete={() => deleteTodo(todo.id)} />
+                      onDelete={() => deleteTodo(todo.id)}
+                      onShowDetails={handleShowDetails} />
                   ))}
                 </div>
                )}
           </div>
         </div>
       </div>
+      <Popup 
+        todo={selectedTodoForDetails}
+        isOpen={isPopupOpen}
+        onClose={handleClosePopup}
+      />
     </>
   )
 }
